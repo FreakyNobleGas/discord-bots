@@ -40,6 +40,7 @@ async function seed() {
 	const guild = process.env.DISCORD_GUILD_ID || MOCK_GUILD_ID;
 	const games = await mockSource.getGames(MOCK_GUILD_ID);
 	const sessions = await mockSource.getSessions(MOCK_GUILD_ID);
+	const clips = await mockSource.getClips(MOCK_GUILD_ID);
 	const feed = (await seedFeed()).guilds[MOCK_GUILD_ID];
 
 	await client.query('BEGIN');
@@ -64,6 +65,25 @@ async function seed() {
 		await client.query(
 			`INSERT INTO sessions (id, game_id, played_on, logged_by, notes) VALUES ($1, $2, $3, $4, $5)`,
 			[s.id, s.game_id, parseSqlTimestamp(s.played_on), s.logged_by, s.notes]
+		);
+	}
+	for (const c of clips) {
+		await client.query(
+			`INSERT INTO clips (id, guild_id, game_id, game_name, video_id, title, duration_seconds,
+			                    uploaded_at, uploader, shared_at)
+			 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+			[
+				c.id,
+				guild,
+				c.game_id,
+				c.game_name,
+				c.video_id,
+				c.title,
+				c.duration_seconds,
+				c.uploaded_at && parseSqlTimestamp(c.uploaded_at),
+				c.uploader,
+				parseSqlTimestamp(c.shared_at)
+			]
 		);
 	}
 	for (const n of feed.patch_notes) {
@@ -109,14 +129,14 @@ async function seed() {
 		);
 	}
 	// Explicit ids were inserted, so move the identity sequences past them.
-	for (const table of ['games', 'sessions']) {
+	for (const table of ['games', 'sessions', 'clips']) {
 		await client.query(
 			`SELECT setval(pg_get_serial_sequence('${table}', 'id'), COALESCE(MAX(id), 1), MAX(id) IS NOT NULL) FROM ${table}`
 		);
 	}
 	await client.query('COMMIT');
 	console.log(
-		`Seeded guild ${guild}: ${games.length} games, ${sessions.length} sessions, ` +
+		`Seeded guild ${guild}: ${games.length} games, ${sessions.length} sessions, ${clips.length} clips, ` +
 			`${feed.patch_notes.length} patch notes, ${feed.suggestions.length} suggestions.`
 	);
 }

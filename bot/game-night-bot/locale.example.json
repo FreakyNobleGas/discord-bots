@@ -31,11 +31,26 @@
   "session_not_found": "Game not found. Please use the autocomplete to select a game.",
   "site_link_label": "📊 See the stats",
 
+  "clip_saved": "🎬 Clip saved: **{title}** ({game})\n{url}",
+  "clip_already_saved": "⚠️ **{title}** is already saved.\n{url}",
+  "clip_unavailable": "❌ YouTube won't show that video. It may be private or deleted; unlisted is fine.\n{url}",
+  "clip_youtube_error": "❌ Could not reach YouTube. Try again in a minute.\n{url}",
+  "clip_no_link": "No YouTube link found there.",
+  "clip_no_game": "No specific game",
+  "clip_pick_prompt": "Which game is this clip from?",
+  "clip_pick_placeholder": "Pick a game",
+  "clip_pick_previous": "← Recent games",
+  "clip_pick_next": "Older games →",
+  "clip_saving": "Saving…",
+  "clips_link_label": "🎬 See the clips",
+
   "help_title": "🎮 Game Night Bot — Commands",
   "help_description": "Here are all the available commands:",
   "help_rotation_field_name": "🗓️ Rotation",
   "help_rotation_field_value": "`/rotation` — View the game rotation with session counts and last played dates.\n`/add-game` — Add a game to the rotation.\n`/remove-game` — Remove a game from the rotation.",
   "help_session_field_name": "📝 Sessions",
   "help_session_field_value": "`/log-session` — Log a session for a game you played.",
+  "help_clips_field_name": "🎬 Clips",
+  "help_clips_field_value": "`/add-clip` — Save a YouTube clip to the website.\nOr right-click a message with a YouTube link → Apps → **Save clip**.",
   "help_footer": "Game Night Bot"
 }

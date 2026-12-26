@@ -7,9 +7,9 @@ Website for the game night Discord bot, for "Cartman's Basement Crew" (a South P
 This site and the Python bot live in the same `discord-bots` monorepo (bots under `bot/`, websites under `website/`) and **share one Neon Postgres database**. Nothing syncs or pushes between them. Each one reads and writes the same rows.
 
 - **Who writes what**
-  - The bot writes `games` (`/add-game`, `/remove-game`) and `sessions` (`/log-session`).
+  - The bot writes `games` (`/add-game`, `/remove-game`), `sessions` (`/log-session`) and `clips` (`/add-clip`, "Save clip").
   - The site writes `patch_notes` and `suggestions` (Grok, via `POST /api/v1/*`).
-  - `/admin` can edit all four tables.
+  - `/admin` can edit all five tables.
 - **One schema:** `../../bot/game-night-bot/schema.sql`. The bot runs it on startup, and `npm run db:init` runs it here.
   - Changing a table means updating `schema.sql`, the bot's `bot/database.py`, and this site's `src/lib/types.ts` plus the `postgres.ts` files in `src/lib/server/data` and `src/lib/server/feed`.
   - Keep the schema idempotent (`IF NOT EXISTS`). There is no migration tool.
@@ -18,7 +18,7 @@ This site and the Python bot live in the same `discord-bots` monorepo (bots unde
   - Timestamps are UTC `timestamptz`. The site turns them into `"YYYY-MM-DD HH:MM:SS"` UTC strings (`toSqlTimestamp`) before analytics.
   - `genre_tags` is a jsonb list of RAWG genre names. Manual games have `[]`.
   - Genre/emoji rules are **duplicated**: `src/lib/genres.ts` is a port of the bot's `bot/utils/embeds.py` (`GENRE_EMOJIS`, `_GENERIC_TAGS`, `GAME_OVERRIDES`). Change both together.
-- **Bot links:** the bot links here from its replies using `SITE_URL` + `/` and `/games` (`bot/utils/links.py`). Don't remove or rename those routes without updating the bot.
+- **Bot links:** the bot links here from its replies using `SITE_URL` + `/`, `/games` and `/clips` (`bot/utils/links.py`). Don't remove or rename those routes without updating the bot.
 - **Neon free plan:** 100 CU-hours/month, scales to zero after 5 idle minutes. The bot uses the direct connection and holds no idle connections. This site uses the pooled URL with a short idle timeout (`src/lib/server/db/pool.ts`). Don't add anything that keeps a connection open or polls the database.
 - **Vercel deploys:** the project's Root Directory is `website/game-night-website`. `vercel.json` `ignoreCommand` skips builds for bot-only commits.
 
@@ -52,6 +52,7 @@ This site and the Python bot live in the same `discord-bots` monorepo (bots unde
 - `src/lib/server/data/`: the `DataSource` seam. `postgres.ts` is used when `DATABASE_URL` is set; otherwise `mock.ts` (seeded, deterministic).
 - `src/lib/server/feed/`: the `FeedStore` seam. `postgres.ts` or `file.ts`. `service.ts` holds Grok's write rules: game matching by slug, then id, then name; dedupe; 409 when a suggestion is already in the rotation; 422 for an unknown game.
 - `src/routes/api/v1/`: the Grok API. `openapi.json/+server.ts` is a hand-written spec that Grok's tool definitions come from. **Update it whenever an endpoint's shape changes**, and keep `src/lib/server/serialize.ts` stable.
+- **Clips** are unlisted YouTube videos. `/clips` is public but must stay `noindex` (header in `src/hooks.server.ts`), and clips are deliberately not in the API. They outlive their game, so label and filter by `game_name`, not `game_id`.
 - **Admin**
   - `src/hooks.server.ts` guards `/admin/**`.
   - `src/lib/server/admin/auth.ts` uses an HMAC-signed cookie keyed to `ADMIN_SESSION_SECRET` and the password hash.

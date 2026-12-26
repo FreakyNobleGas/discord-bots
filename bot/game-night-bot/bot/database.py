@@ -1,5 +1,6 @@
 import json
 import logging
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
@@ -83,7 +84,7 @@ async def add_game(
 
 
 async def remove_game(guild_id: int, game_id: int):
-    """Delete a game from the rotation. Its sessions and patch notes cascade."""
+    """Delete a game from the rotation. Its sessions and patch notes cascade; clips stay."""
     await _db().execute(
         "DELETE FROM games WHERE id = $1 AND guild_id = $2",
         game_id, guild_id,
@@ -139,6 +140,15 @@ async def get_game_by_id(guild_id: int, game_id: int) -> dict | None:
     return _parse_game(row) if row else None
 
 
+async def get_game_by_name(guild_id: int, name: str) -> dict | None:
+    """A rotation game by its exact name, ignoring case."""
+    row = await _db().fetchrow(
+        "SELECT * FROM games WHERE guild_id = $1 AND lower(name) = lower($2) LIMIT 1",
+        guild_id, name.strip(),
+    )
+    return _parse_game(row) if row else None
+
+
 # ---------------------------------------------------------------------------
 # Session operations
 # ---------------------------------------------------------------------------
@@ -154,3 +164,33 @@ async def log_session(game_id: int, logged_by: str, notes: str | None = None) ->
             "SELECT COUNT(*) FROM sessions WHERE game_id = $1",
             game_id,
         )
+
+
+# ---------------------------------------------------------------------------
+# Clip operations
+# ---------------------------------------------------------------------------
+
+async def add_clip(
+    guild_id: int,
+    game_id: int | None,
+    game_name: str | None,
+    video_id: str,
+    title: str,
+    duration_seconds: int | None,
+    uploaded_at: datetime | None,
+    uploader: str,
+    shared_at: datetime,
+) -> int | None:
+    """Save a YouTube clip. Returns its id, or None if the video is already saved."""
+    # The subquery leaves game_id null if the game was removed a moment ago.
+    return await _db().fetchval(
+        """INSERT INTO clips
+           (guild_id, game_id, game_name, video_id, title, duration_seconds,
+            uploaded_at, uploader, shared_at)
+           VALUES ($1, (SELECT id FROM games WHERE id = $2 AND guild_id = $1),
+                   $3, $4, $5, $6, $7, $8, $9)
+           ON CONFLICT (guild_id, video_id) DO NOTHING
+           RETURNING id""",
+        guild_id, game_id, game_name, video_id, title, duration_seconds,
+        uploaded_at, uploader, shared_at,
+    )

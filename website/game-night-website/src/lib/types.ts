@@ -23,6 +23,22 @@ export interface Session {
 	notes: string | null;
 }
 
+/** A YouTube clip saved from Discord. Outlives its game: game_id goes null, game_name stays. */
+export interface Clip {
+	id: number;
+	guild_id: string;
+	game_id: number | null;
+	game_name: string | null;
+	video_id: string;
+	title: string;
+	/** Null when the bot had no YouTube API key (same for uploaded_at) */
+	duration_seconds: number | null;
+	uploaded_at: string | null;
+	/** Discord username of whoever shared it */
+	uploader: string;
+	shared_at: string;
+}
+
 export type Range = 'all' | '12m' | '90d';
 export const RANGES: Range[] = ['all', '12m', '90d'];
 

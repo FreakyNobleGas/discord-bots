@@ -35,6 +35,11 @@ export function nightKey(ts: string | Date, tz: string): string {
 	return formatter(tz).format(new Date(d.getTime() - NIGHT_CUTOFF_HOURS * 3_600_000));
 }
 
+/** "YYYY-MM-DD" calendar date of a timestamp, with no late-night cutoff. */
+export function dayKey(ts: string, tz: string): string {
+	return formatter(tz).format(parseSqlTimestamp(ts));
+}
+
 /** Whole days between two "YYYY-MM-DD" keys (b - a). */
 export function daysBetween(a: string, b: string): number {
 	return Math.round((Date.parse(b) - Date.parse(a)) / DAY_MS);

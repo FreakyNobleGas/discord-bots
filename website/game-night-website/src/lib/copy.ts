@@ -12,7 +12,8 @@ export const copy = {
 		genres: 'Genres',
 		games: 'Leaderboard',
 		patchNotes: 'Patch Notes',
-		suggestions: "Grok's Picks"
+		suggestions: "Grok's Picks",
+		clips: 'Clips'
 	},
 	range: {
 		label: 'Time range',
@@ -71,6 +72,22 @@ export const copy = {
 		sortNewest: 'Newest',
 		sortFit: 'Best fit'
 	},
+	clips: {
+		title: 'Clips',
+		intro: 'Evidence from game night. You guys, this is seriously hilarious.',
+		empty: 'No clips yet. Save one in Discord with /add-clip. Do something funny, you guys.',
+		noMatch: 'Nothing matches those filters. Weak.',
+		clear: 'Clear filters',
+		game: 'Game',
+		allGames: 'All games',
+		noGame: 'No specific game',
+		uploader: 'Uploader',
+		allUploaders: 'Everybody',
+		play: 'Play',
+		watch: 'Watch on YouTube',
+		shared: 'Shared',
+		uploaded: 'Uploaded'
+	},
 	admin: {
 		title: 'Admin',
 		intro: 'Fix the records by hand. Changes show up on the site and in the bot right away.',
@@ -87,12 +104,13 @@ export const copy = {
 		sessions: 'Sessions',
 		patchNotes: 'Patch notes',
 		suggestions: "Grok's picks",
+		clips: 'Clips',
 		save: 'Save',
 		edit: 'Edit',
 		add: 'Add',
 		delete: 'Delete…',
 		reallyDelete: 'Really delete',
-		gameDeleteNote: 'Also deletes its sessions and patch notes.'
+		gameDeleteNote: 'Also deletes its sessions and patch notes. Clips stay.'
 	},
 	empty: {
 		sessions: "Nobody's played anything in this range. Weak."

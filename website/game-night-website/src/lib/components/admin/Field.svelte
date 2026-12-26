@@ -10,6 +10,8 @@
 		/** Render a textarea with this many rows */
 		rows?: number;
 		maxlength?: number;
+		/** Suggestions for a text input; other values are still allowed */
+		options?: string[];
 		class?: string;
 	}
 
@@ -23,6 +25,7 @@
 		hint,
 		rows,
 		maxlength,
+		options,
 		class: klass = ''
 	}: Props = $props();
 
@@ -54,9 +57,15 @@
 			{placeholder}
 			{maxlength}
 			value={value ?? ''}
+			list={options ? `${id}-options` : undefined}
 			aria-describedby={hint ? `${id}-hint` : undefined}
 			class="rounded-md border-2 border-outline bg-paper px-2 py-1.5 text-ink"
 		/>
+	{/if}
+	{#if options}
+		<datalist id="{id}-options">
+			{#each options as option (option)}<option value={option}></option>{/each}
+		</datalist>
 	{/if}
 	{#if hint}<p id="{id}-hint" class="text-xs text-muted">{hint}</p>{/if}
 </div>

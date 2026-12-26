@@ -4,7 +4,7 @@ import logging
 import discord
 from discord.ext import commands
 
-from bot import config, database, enrichment
+from bot import config, database, enrichment, youtube
 
 logging.basicConfig(
     level=logging.INFO,
@@ -26,6 +26,7 @@ class RotationBot(commands.Bot):
 
         await self.load_extension("bot.commands.games")
         await self.load_extension("bot.commands.sessions")
+        await self.load_extension("bot.commands.clips")
         await self.load_extension("bot.commands.help")
         logger.info("Cogs loaded.")
 
@@ -39,6 +40,7 @@ class RotationBot(commands.Bot):
         await super().close()
         await database.close_db()
         await enrichment.close()
+        await youtube.close()
 
     async def on_ready(self):
         logger.info("Logged in as %s (ID: %s)", self.user, self.user.id)

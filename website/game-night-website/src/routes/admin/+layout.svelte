@@ -10,7 +10,8 @@
 		{ href: '/admin/games', label: copy.admin.games },
 		{ href: '/admin/sessions', label: copy.admin.sessions },
 		{ href: '/admin/patch-notes', label: copy.admin.patchNotes },
-		{ href: '/admin/suggestions', label: copy.admin.suggestions }
+		{ href: '/admin/suggestions', label: copy.admin.suggestions },
+		{ href: '/admin/clips', label: copy.admin.clips }
 	];
 </script>
 

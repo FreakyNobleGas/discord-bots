@@ -9,7 +9,8 @@
 		{ href: '/admin/games', label: copy.admin.games, n: data.counts.games },
 		{ href: '/admin/sessions', label: copy.admin.sessions, n: data.counts.sessions },
 		{ href: '/admin/patch-notes', label: copy.admin.patchNotes, n: data.counts.patch_notes },
-		{ href: '/admin/suggestions', label: copy.admin.suggestions, n: data.counts.suggestions }
+		{ href: '/admin/suggestions', label: copy.admin.suggestions, n: data.counts.suggestions },
+		{ href: '/admin/clips', label: copy.admin.clips, n: data.counts.clips }
 	]);
 </script>
 
@@ -19,7 +20,7 @@
 
 <PageHeader title={copy.admin.title} intro={copy.admin.intro} />
 
-<ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+<ul class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
 	{#each tiles as tile (tile.href)}
 		<li>
 			<a href={tile.href} class="cutout block p-4 no-underline hover:-rotate-1">

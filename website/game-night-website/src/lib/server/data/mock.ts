@@ -3,7 +3,7 @@
 // stays realistic relative to today.
 
 import { addDays, toSqlTimestamp } from '#lib/dates.ts';
-import type { Game, Session } from '#lib/types.ts';
+import type { Clip, Game, Session } from '#lib/types.ts';
 import type { DataSource } from './source';
 
 export const MOCK_GUILD_ID = '1187654321098765432';
@@ -258,6 +258,58 @@ const NOTES = [
 	'Mic check took 20 minutes.'
 ];
 
+// Stand-ins: public videos (YouTube's first upload, Blender films), not real crew clips.
+// `game` may be a name outside the rotation, or null for "no specific game".
+const MOCK_CLIPS: {
+	video_id: string;
+	title: string;
+	game: string | null;
+	uploader: string;
+	ago: number;
+	seconds: number | null;
+}[] = [
+	{
+		video_id: 'jNQXAC9IVRw',
+		title: 'Mock clip: Kenny vs. the elevator',
+		game: 'Lethal Company',
+		uploader: 'kyle_brof',
+		ago: 2,
+		seconds: 19
+	},
+	{
+		video_id: 'aqz-KE-bpKQ',
+		title: 'Mock clip: the drill was never coming back',
+		game: 'Deep Rock Galactic',
+		uploader: 'freakynoblegas',
+		ago: 9,
+		seconds: 635
+	},
+	{
+		video_id: 'eRsGyueVLvQ',
+		title: 'Mock clip: Butters befriends the ghost',
+		game: 'Phasmophobia',
+		uploader: 'butters_stotch',
+		ago: 30,
+		seconds: 888
+	},
+	{
+		video_id: 'R6MlUcmOul8',
+		title: 'Mock clip: friendly fire, a documentary',
+		game: 'Deep Rock Galactic',
+		uploader: 'kyle_brof',
+		ago: 65,
+		seconds: 734
+	},
+	{
+		video_id: 'M7lc1UVf-VE',
+		title: 'Mock clip: a game we already kicked out of the rotation',
+		game: 'Some Retired Game',
+		uploader: 'mysterion',
+		ago: 200,
+		seconds: null
+	}
+];
+
 function mulberry32(seed: number) {
 	return () => {
 		seed |= 0;
@@ -343,7 +395,21 @@ function build(now: Date) {
 			});
 		}
 	}
-	return { games, sessions };
+
+	const daysAgo = (n: number) => toSqlTimestamp(new Date(now.getTime() - n * 86_400_000));
+	const clips: Clip[] = MOCK_CLIPS.map((c, i) => ({
+		id: i + 1,
+		guild_id: MOCK_GUILD_ID,
+		game_id: games.find((g) => g.name === c.game)?.id ?? null,
+		game_name: c.game,
+		video_id: c.video_id,
+		title: c.title,
+		duration_seconds: c.seconds,
+		uploaded_at: c.seconds === null ? null : daysAgo(c.ago + 1),
+		uploader: c.uploader,
+		shared_at: daysAgo(c.ago)
+	}));
+	return { games, sessions, clips };
 }
 
 let cache: { day: string; data: ReturnType<typeof build> } | null = null;
@@ -361,5 +427,8 @@ export const mockSource: DataSource = {
 	},
 	async getSessions(guildId) {
 		return guildId === MOCK_GUILD_ID ? data().sessions : [];
+	},
+	async getClips(guildId) {
+		return guildId === MOCK_GUILD_ID ? data().clips : [];
 	}
 };

@@ -14,6 +14,10 @@ Commands
 
 `/log-session` — Log a gaming session for a game
 
+`/add-clip` — Save a YouTube clip (unlisted is fine) with its game to the website
+
+Right-click a message → Apps → **Save clip** — Save the YouTube links in a message someone already posted
+
 `/help` — Show all available commands
 
 Website
@@ -42,8 +46,11 @@ DISCORD_TOKEN=        # Your bot token
 DISCORD_GUILD_IDS=    # Comma-separated server IDs, e.g. 123456789,987654321
 RAWG_API_KEY=         # Your RAWG API key
 DATABASE_URL=         # Neon's DIRECT connection string (host without "-pooler")
-SITE_URL=             # Optional: the website URL, adds a link button to replies
+SITE_URL=             # Optional: the website's public URL, adds link buttons to replies
+YOUTUBE_API_KEY=      # Optional: adds length and upload date to clips
 ```
+
+For `YOUTUBE_API_KEY`, enable "YouTube Data API v3" in a Google Cloud project and create an API key. Without it, clips are saved with just their title.
 
 The bot creates any missing tables on startup from `schema.sql`.
 

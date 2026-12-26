@@ -79,6 +79,13 @@ export const suggestionForm = z.object({
 	url: blankUrl
 });
 
+export const clipForm = z.object({
+	title: text(200),
+	game_name: optionalText(200),
+	uploader: text(100)
+});
+
+export type ClipForm = z.infer<typeof clipForm>;
 export type GameForm = z.infer<typeof gameForm>;
 export type SessionForm = z.infer<typeof sessionForm>;
 export type PatchNoteForm = z.infer<typeof patchNoteForm>;

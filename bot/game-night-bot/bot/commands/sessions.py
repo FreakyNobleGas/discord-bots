@@ -6,22 +6,10 @@ from discord.ext import commands
 
 from bot import database
 from bot.locale import t
+from bot.utils.autocomplete import rotation_game_autocomplete
 from bot.utils.links import with_site_link
 
 logger = logging.getLogger(__name__)
-
-
-async def _game_autocomplete(
-    interaction: discord.Interaction, current: str
-) -> list[app_commands.Choice[str]]:
-    try:
-        games = await database.search_games(interaction.guild_id, current)
-    except Exception:
-        games = []
-    return [
-        app_commands.Choice(name=g["name"][:100], value=str(g["id"]))
-        for g in games
-    ]
 
 
 class SessionsCog(commands.Cog):
@@ -33,7 +21,7 @@ class SessionsCog(commands.Cog):
         game="The game you played tonight",
         notes="Optional notes about the session",
     )
-    @app_commands.autocomplete(game=_game_autocomplete)
+    @app_commands.autocomplete(game=rotation_game_autocomplete)
     async def log_session(self, interaction: discord.Interaction, game: str, notes: str | None = None):
         await interaction.response.defer()
         guild_id = interaction.guild_id

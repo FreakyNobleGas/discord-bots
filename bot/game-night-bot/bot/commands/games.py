@@ -9,6 +9,7 @@ from discord.ext import commands
 from bot import database, enrichment
 from bot.locale import t
 from bot.utils import embeds
+from bot.utils.autocomplete import rotation_game_autocomplete
 from bot.utils.links import site_view, with_site_link
 
 logger = logging.getLogger(__name__)
@@ -66,19 +67,6 @@ async def _game_name_autocomplete(
         )
     )
     return choices
-
-
-async def _rotation_game_autocomplete(
-    interaction: discord.Interaction, current: str
-) -> list[app_commands.Choice[str]]:
-    try:
-        games = await database.search_games(interaction.guild_id, current)
-    except Exception:
-        games = []
-    return [
-        app_commands.Choice(name=g["name"][:100], value=str(g["id"]))
-        for g in games
-    ]
 
 
 class ManualAddView(discord.ui.View):
@@ -206,7 +194,7 @@ class GamesCog(commands.Cog):
 
     @app_commands.command(name="remove-game", description="Remove a game from the rotation")
     @app_commands.describe(name="The game to remove")
-    @app_commands.autocomplete(name=_rotation_game_autocomplete)
+    @app_commands.autocomplete(name=rotation_game_autocomplete)
     async def remove_game(self, interaction: discord.Interaction, name: str):
         await interaction.response.defer()
         guild_id = interaction.guild_id

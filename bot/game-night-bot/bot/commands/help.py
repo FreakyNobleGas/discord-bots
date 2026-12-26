@@ -29,6 +29,12 @@ class HelpCog(commands.Cog):
             inline=False,
         )
 
+        embed.add_field(
+            name=t("help_clips_field_name"),
+            value=t("help_clips_field_value"),
+            inline=False,
+        )
+
         embed.set_footer(text=t("help_footer"))
         await interaction.response.send_message(embed=embed)
 

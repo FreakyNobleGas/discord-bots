@@ -13,7 +13,8 @@
 		{ href: '/genres', label: copy.nav.genres, emoji: '🎭' },
 		{ href: '/games', label: copy.nav.games, emoji: '🏆' },
 		{ href: '/patch-notes', label: copy.nav.patchNotes, emoji: '📜' },
-		{ href: '/suggestions', label: copy.nav.suggestions, emoji: '🔮' }
+		{ href: '/suggestions', label: copy.nav.suggestions, emoji: '🔮' },
+		{ href: '/clips', label: copy.nav.clips, emoji: '🎬' }
 	];
 
 	const isActive = (href: string) =>

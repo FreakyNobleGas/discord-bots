@@ -1,7 +1,13 @@
 // Admin page reads and writes, scoped to one guild. Times are shown and entered as wall
 // time in GAME_NIGHT_TZ; Postgres does the zone math (DST-safe) via AT TIME ZONE.
 
-import type { GameForm, PatchNoteForm, SessionForm, SuggestionForm } from '../admin/forms';
+import type {
+	ClipForm,
+	GameForm,
+	PatchNoteForm,
+	SessionForm,
+	SuggestionForm
+} from '../admin/forms';
 import { db } from './pool';
 
 const LOCAL = `'YYYY-MM-DD"T"HH24:MI'`;
@@ -9,12 +15,13 @@ export const SESSIONS_PER_PAGE = 50;
 
 export async function counts(guild: string) {
 	const { rows } = await db().query<
-		Record<'games' | 'sessions' | 'patch_notes' | 'suggestions', number>
+		Record<'games' | 'sessions' | 'patch_notes' | 'suggestions' | 'clips', number>
 	>(
 		`SELECT (SELECT COUNT(*) FROM games WHERE guild_id = $1)::int AS games,
 		        (SELECT COUNT(*) FROM sessions s JOIN games g ON g.id = s.game_id WHERE g.guild_id = $1)::int AS sessions,
 		        (SELECT COUNT(*) FROM patch_notes WHERE guild_id = $1)::int AS patch_notes,
-		        (SELECT COUNT(*) FROM suggestions WHERE guild_id = $1)::int AS suggestions`,
+		        (SELECT COUNT(*) FROM suggestions WHERE guild_id = $1)::int AS suggestions,
+		        (SELECT COUNT(*) FROM clips WHERE guild_id = $1)::int AS clips`,
 		[guild]
 	);
 	return rows[0];
@@ -69,7 +76,7 @@ export async function updateGame(guild: string, id: number, f: GameForm) {
 	return rowCount === 1;
 }
 
-/** Sessions and patch notes for the game go with it (ON DELETE CASCADE). */
+/** Sessions and patch notes for the game go with it (ON DELETE CASCADE); clips stay. */
 export async function deleteGame(guild: string, id: number) {
 	const { rowCount } = await db().query(`DELETE FROM games WHERE id = $1 AND guild_id = $2`, [
 		id,
@@ -232,6 +239,27 @@ export async function updateSuggestion(guild: string, id: string, f: SuggestionF
 
 export async function deleteSuggestion(guild: string, id: string) {
 	const { rowCount } = await db().query(`DELETE FROM suggestions WHERE id = $1 AND guild_id = $2`, [
+		id,
+		guild
+	]);
+	return rowCount === 1;
+}
+
+// --- clips ---------------------------------------------------------------------------
+
+/** Points the clip at the rotation game with this name, or keeps just the name if there's none. */
+export async function updateClip(guild: string, id: number, f: ClipForm) {
+	const { rowCount } = await db().query(
+		`UPDATE clips SET title = $3, uploader = $5, game_name = $4,
+		        game_id = (SELECT id FROM games WHERE guild_id = $2 AND lower(name) = lower($4) LIMIT 1)
+		 WHERE id = $1 AND guild_id = $2`,
+		[id, guild, f.title, f.game_name, f.uploader]
+	);
+	return rowCount === 1;
+}
+
+export async function deleteClip(guild: string, id: number) {
+	const { rowCount } = await db().query(`DELETE FROM clips WHERE id = $1 AND guild_id = $2`, [
 		id,
 		guild
 	]);

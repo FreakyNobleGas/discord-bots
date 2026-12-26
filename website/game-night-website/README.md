@@ -2,7 +2,7 @@
 
 A companion website for the [game night Discord bot](../../bot/game-night-bot). It charts what the crew plays (genre breakdown, leaderboard, games collecting dust) and exposes a JSON API so **Grok Bot** can read the crew's tastes and post patch notes and game suggestions back to the site. A password-protected admin page fixes records by hand.
 
-The bot and the site share one Postgres database (Neon, connected through Vercel). The bot writes games and sessions, and the site reads them live. There's no sync between them. See [CLAUDE.md](CLAUDE.md) for how the two fit together.
+The bot and the site share one Postgres database (Neon, connected through Vercel). The bot writes games, sessions and clips, and the site reads them live. There's no sync between them. See [CLAUDE.md](CLAUDE.md) for how the two fit together.
 
 ## Running it
 
@@ -35,14 +35,15 @@ Requires Node 22+. SvelteKit 3, Svelte 5, Tailwind v4.
 
 ## Pages
 
-| Route          | What's on it                                                                                            |
-| -------------- | ------------------------------------------------------------------------------------------------------- |
-| `/`            | KPIs, genre mix, most played, "Forgotten in the basement", latest patch notes                           |
-| `/genres`      | Share of sessions by genre (click a genre for its games), genre mix over time (count / 100%), tag reach |
-| `/games`       | Sortable leaderboard with monthly sparklines and "new patch" badges, plus the dust pile                 |
-| `/patch-notes` | Grok's patch notes, filterable by game                                                                  |
-| `/suggestions` | Grok's game picks, with a genre-fit score against the crew's last 12 months                             |
-| `/admin`       | Password-protected CRUD for games, sessions, patch notes and suggestions                                |
+| Route          | What's on it                                                                                              |
+| -------------- | --------------------------------------------------------------------------------------------------------- |
+| `/`            | KPIs, genre mix, most played, "Forgotten in the basement", latest patch notes                             |
+| `/genres`      | Share of sessions by genre (click a genre for its games), genre mix over time (count / 100%), tag reach   |
+| `/games`       | Sortable leaderboard with monthly sparklines and "new patch" badges, plus the dust pile                   |
+| `/patch-notes` | Grok's patch notes, filterable by game                                                                    |
+| `/suggestions` | Grok's game picks, with a genre-fit score against the crew's last 12 months                               |
+| `/clips`       | YouTube clips saved from Discord, filterable by game and uploader. Public, but hidden from search engines |
+| `/admin`       | Password-protected CRUD for games, sessions, patch notes, suggestions and clips                           |
 
 The analytics pages take `?range=all|12m|90d`.
 
@@ -130,9 +131,10 @@ Everything Grok sends is rendered as plain text, never as HTML.
 
 What it can do:
 
-- **Games**: add (for games RAWG doesn't have), rename, retag, delete. Deleting a game also deletes its sessions and patch notes.
+- **Games**: add (for games RAWG doesn't have), rename, retag, delete. Deleting a game also deletes its sessions and patch notes. Its clips stay.
 - **Sessions**: filter by game, add a backdated session, edit, delete. Times are entered in `GAME_NIGHT_TZ`.
 - **Patch notes and Grok's picks**: edit and delete. New ones come in through the API.
+- **Clips**: fix the title, game or uploader, or delete. New ones come in through Discord.
 
 ## Code map
 
