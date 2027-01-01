@@ -39,6 +39,65 @@ export interface Clip {
 	shared_at: string;
 }
 
+export type SongOutcome =
+	'queued' | 'played' | 'skipped' | 'stopped' | 'banned' | 'failed' | 'interrupted';
+
+/** A song request from the RVS Echo music bot. */
+export interface SongPlay {
+	id: string;
+	guild_id: string;
+	requested_at: string;
+	/** Null for radio songs. Never show it on a page. */
+	requester_id: string | null;
+	requester: string | null;
+	/** What they typed after /play */
+	query: string | null;
+	source: 'request' | 'radio' | 'backfill';
+	outcome: SongOutcome;
+	/** Null if it never started playing */
+	played_at: string | null;
+	seconds_played: number | null;
+	listeners: number | null;
+	title: string;
+	artist: string | null;
+	url: string | null;
+	/** Null for some songs from before the bot kept a history */
+	video_id: string | null;
+	duration: number | null;
+	thumbnail: string | null;
+}
+
+export interface SongStats {
+	key: string;
+	title: string;
+	artist: string | null;
+	url: string | null;
+	art: string | null;
+	count: number;
+}
+
+export interface MusicAnalysis {
+	range: Range;
+	/** False when the bot has never sent anything */
+	has_history: boolean;
+	kpis: { plays: number; songs: number; hours: number; rejected: number };
+	top_songs: SongStats[];
+	djs: { name: string; count: number; favorite: SongStats; color: string }[];
+	months: MonthBucket[];
+	month_series: { key: string; color: string }[];
+	rejected: (SongStats & { asked_by: string | null })[];
+	recent: {
+		id: string;
+		title: string;
+		artist: string | null;
+		url: string | null;
+		art: string | null;
+		requester: string | null;
+		outcome: SongOutcome;
+		day: string;
+	}[];
+}
+
 export type Range = 'all' | '12m' | '90d';
 export const RANGES: Range[] = ['all', '12m', '90d'];
 

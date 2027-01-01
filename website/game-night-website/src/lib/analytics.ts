@@ -35,7 +35,7 @@ import type {
 export const RECENT_PATCH_DAYS = 14;
 export const DUST_MIN_DAYS = 30;
 
-const RANGE_DAYS: Record<Range, number | null> = { all: null, '12m': 365, '90d': 90 };
+export const RANGE_DAYS: Record<Range, number | null> = { all: null, '12m': 365, '90d': 90 };
 
 export function parseRange(value: string | null | undefined): Range {
 	return value === '12m' || value === '90d' ? value : 'all';

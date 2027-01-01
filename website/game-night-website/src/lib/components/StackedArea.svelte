@@ -3,6 +3,7 @@
 	import { area, curveMonotoneX, stack, stackOffsetExpand, stackOffsetNone } from 'd3-shape';
 	import { formatMonth } from '#lib/dates.ts';
 	import type { MonthBucket } from '#lib/types.ts';
+	import { plural } from '#lib/view.ts';
 	import Tooltip from './Tooltip.svelte';
 
 	interface Props {
@@ -10,9 +11,11 @@
 		series: { key: string; color: string }[];
 		mode: 'count' | 'share';
 		label: string;
+		/** What is being counted, for the tooltip */
+		unit?: string;
 	}
 
-	let { months, series, mode, label }: Props = $props();
+	let { months, series, mode, label, unit = 'session' }: Props = $props();
 
 	const HEIGHT = 260;
 	const M = { top: 12, right: 12, bottom: 28, left: 40 };
@@ -173,7 +176,7 @@
 	{#if activeMonth && active !== null}
 		<Tooltip x={M.left + x(active)} y={M.top + 4} bound={width}>
 			<div class="mb-1 text-xs font-semibold text-ink-2">
-				{formatMonth(activeMonth.month, 'long')} · {activeMonth.total} sessions
+				{formatMonth(activeMonth.month, 'long')} · {plural(activeMonth.total, unit)}
 			</div>
 			{#if rows.length}
 				<ul class="flex flex-col gap-0.5">
@@ -192,7 +195,7 @@
 					{/each}
 				</ul>
 			{:else}
-				<div class="text-ink-2">No sessions</div>
+				<div class="text-ink-2">No {unit}s</div>
 			{/if}
 		</Tooltip>
 	{/if}

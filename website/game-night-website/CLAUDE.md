@@ -9,7 +9,12 @@ This site and the Python bot live in the same `discord-bots` monorepo (bots unde
 - **Who writes what**
   - The bot writes `games` (`/add-game`, `/remove-game`), `sessions` (`/log-session`) and `clips` (`/add-clip`, "Save clip").
   - The site writes `patch_notes` and `suggestions` (Grok, via `POST /api/v1/*`).
-  - `/admin` can edit all five tables.
+  - The site also writes `song_plays`, sent by the RVS Echo music bot (see below).
+  - `/admin` can edit every table except `song_plays`.
+- **RVS Echo** is a separate music bot in its own repo (`ASHR95/RVS-Echo`), run by a friend on a Raspberry Pi. It has no database access. It posts song history to `POST /api/v1/music/plays` and the site shows it on `/billboard`.
+  - It sends each song when it's requested and again when it ends, so that endpoint upserts by `id`.
+  - It treats a rejected song as delivered. Reject single songs only when they can't be stored; fail the whole request for anything worth retrying.
+  - The counting rules in `src/lib/music.ts` match the bot's own `/billboard` command (`rvs/game_night/history.py`). Change both together.
 - **One schema:** `../../bot/game-night-bot/schema.sql`. The bot runs it on startup, and `npm run db:init` runs it here.
   - Changing a table means updating `schema.sql`, the bot's `bot/database.py`, and this site's `src/lib/types.ts` plus the `postgres.ts` files in `src/lib/server/data` and `src/lib/server/feed`.
   - Keep the schema idempotent (`IF NOT EXISTS`). There is no migration tool.
@@ -52,6 +57,9 @@ This site and the Python bot live in the same `discord-bots` monorepo (bots unde
 - `src/lib/server/data/`: the `DataSource` seam. `postgres.ts` is used when `DATABASE_URL` is set; otherwise `mock.ts` (seeded, deterministic).
 - `src/lib/server/feed/`: the `FeedStore` seam. `postgres.ts` or `file.ts`. `service.ts` holds Grok's write rules: game matching by slug, then id, then name; dedupe; 409 when a suggestion is already in the rotation; 422 for an unknown game.
 - `src/routes/api/v1/`: the Grok API. `openapi.json/+server.ts` is a hand-written spec that Grok's tool definitions come from. **Update it whenever an endpoint's shape changes**, and keep `src/lib/server/serialize.ts` stable.
+- `src/lib/music.ts`: `analyzeMusic()` is the same idea as `analyze()`, for `/billboard`. Never show `requester_id` on a page.
+- `/api/v1/music/plays` uses `MUSIC_API_TOKEN`, not Grok's `API_TOKEN`, and is deliberately not in `openapi.json`.
+- `/billboard` is public but must stay `noindex`, like clips.
 - **Clips** are unlisted YouTube videos. `/clips` is public but must stay `noindex` (header in `src/hooks.server.ts`), and clips are deliberately not in the API. They outlive their game, so label and filter by `game_name`, not `game_id`.
 - **Admin**
   - `src/hooks.server.ts` guards `/admin/**`.

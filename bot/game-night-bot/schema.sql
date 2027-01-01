@@ -80,3 +80,26 @@ CREATE TABLE IF NOT EXISTS clips (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS clips_guild_video_uniq ON clips (guild_id, video_id);
 CREATE INDEX IF NOT EXISTS clips_guild_idx ON clips (guild_id, shared_at DESC);
+
+-- Song requests from the RVS Echo music bot (a separate repo). It has no database access: it sends
+-- them to the site's API (POST /api/v1/music/plays), which writes them here. Only the site reads them.
+CREATE TABLE IF NOT EXISTS song_plays (
+    id             UUID        PRIMARY KEY,             -- made by RVS Echo, so resending is safe
+    guild_id       BIGINT      NOT NULL,
+    requested_at   TIMESTAMPTZ NOT NULL,
+    requester_id   BIGINT,                              -- null for radio songs
+    requester      TEXT,                                -- Discord display name
+    query          TEXT,                                -- what they typed after /play
+    source         TEXT        NOT NULL,                -- request, radio or backfill
+    outcome        TEXT        NOT NULL,                -- queued, played, skipped, stopped, banned, failed, interrupted
+    played_at      TIMESTAMPTZ,                         -- null if it never started playing
+    seconds_played INTEGER,
+    listeners      INTEGER,
+    title          TEXT        NOT NULL,
+    artist         TEXT,
+    url            TEXT,
+    video_id       TEXT,
+    duration       INTEGER,                             -- seconds
+    thumbnail      TEXT
+);
+CREATE INDEX IF NOT EXISTS song_plays_guild_idx ON song_plays (guild_id, requested_at DESC);

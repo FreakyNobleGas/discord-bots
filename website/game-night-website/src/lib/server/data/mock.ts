@@ -3,7 +3,7 @@
 // stays realistic relative to today.
 
 import { addDays, toSqlTimestamp } from '#lib/dates.ts';
-import type { Clip, Game, Session } from '#lib/types.ts';
+import type { Clip, Game, Session, SongOutcome, SongPlay } from '#lib/types.ts';
 import type { DataSource } from './source';
 
 export const MOCK_GUILD_ID = '1187654321098765432';
@@ -310,6 +310,31 @@ const MOCK_CLIPS: {
 	}
 ];
 
+// Made-up songs, so nothing here looks like real listening history.
+const MOCK_SONGS: { title: string; artist: string; seconds: number; weight: number }[] = [
+	{
+		title: 'Basement Anthem (Official Video)',
+		artist: 'The Cheesy Poofs',
+		seconds: 214,
+		weight: 9
+	},
+	{ title: 'Respect the Rotation', artist: 'Authoritah', seconds: 187, weight: 7 },
+	{ title: 'Snow Day Forever', artist: 'Bus Stop Kids', seconds: 242, weight: 6 },
+	{ title: 'One More Round', artist: 'Queue Dodgers', seconds: 199, weight: 5 },
+	{ title: 'Mom, We’re Busy', artist: 'The Cheesy Poofs', seconds: 176, weight: 5 },
+	{ title: 'Friendly Fire (Extended Basement Mix)', artist: 'DJ Respawn', seconds: 431, weight: 4 },
+	{ title: 'Lag Spike', artist: 'DJ Respawn', seconds: 205, weight: 4 },
+	{ title: 'Ready Check', artist: 'Queue Dodgers', seconds: 221, weight: 3 },
+	{ title: 'Two in the Morning', artist: 'Last Save Point', seconds: 268, weight: 3 },
+	{ title: 'Patch Notes (Spoken Word)', artist: 'Kyle', seconds: 612, weight: 1 },
+	{ title: 'The Drill Is Lost', artist: 'Bus Stop Kids', seconds: 233, weight: 2 },
+	{ title: 'Snack Run', artist: 'Last Save Point', seconds: 158, weight: 2 }
+];
+const MOCK_BANNED = [
+	{ title: 'The Hamster Dance, But Ten Hours', artist: 'Loop Lords' },
+	{ title: 'Sad Recorder Cover', artist: 'Somebody’s Cousin' }
+];
+
 function mulberry32(seed: number) {
 	return () => {
 		seed |= 0;
@@ -409,7 +434,59 @@ function build(now: Date) {
 		uploader: c.uploader,
 		shared_at: daysAgo(c.ago)
 	}));
-	return { games, sessions, clips };
+	return { games, sessions, clips, songPlays: buildSongPlays(now, seed) };
+}
+
+/** Has its own random numbers, so changing it doesn't reshuffle the games above. */
+function buildSongPlays(now: Date, seed: number): SongPlay[] {
+	const rand = mulberry32(seed + 1);
+	const today = now.toISOString().slice(0, 10);
+	const plays: SongPlay[] = [];
+	for (let ago = 240; ago > 0; ago--) {
+		const night = addDays(today, -ago);
+		const dow = new Date(night + 'T12:00:00Z').getUTCDay();
+		if (rand() >= (dow === 5 || dow === 6 ? 0.8 : 0.1)) continue;
+		let at = Date.parse(night + 'T00:00:00Z') + 25 * 3_600_000;
+		const songs = 4 + Math.floor(rand() * 9);
+		for (let n = 0; n < songs; n++) {
+			const banned = rand() < 0.04;
+			const radio = !banned && rand() < 0.2;
+			const i = MOCK_SONGS.indexOf(
+				pickWeighted(
+					rand,
+					MOCK_SONGS,
+					MOCK_SONGS.map((s) => s.weight)
+				)
+			);
+			const song = banned
+				? { ...MOCK_BANNED[Math.floor(rand() * MOCK_BANNED.length)], seconds: 120 }
+				: MOCK_SONGS[i];
+			const who = pickWeighted(rand, CREW, LOGGER_WEIGHTS);
+			const skipped = rand() < 0.15;
+			const outcome: SongOutcome = banned ? 'banned' : skipped ? 'skipped' : 'played';
+			plays.push({
+				id: `00000000-0000-4000-8000-${String(plays.length + 1).padStart(12, '0')}`,
+				guild_id: MOCK_GUILD_ID,
+				requested_at: toSqlTimestamp(new Date(at)),
+				requester_id: radio ? null : String(CREW.indexOf(who) + 1),
+				requester: radio ? null : who,
+				query: radio ? null : song.title.toLowerCase(),
+				source: radio ? 'radio' : 'request',
+				outcome,
+				played_at: banned ? null : toSqlTimestamp(new Date(at + 8_000)),
+				seconds_played: banned ? 0 : skipped ? Math.floor(song.seconds / 4) : song.seconds,
+				listeners: banned ? null : 2 + Math.floor(rand() * 4),
+				title: song.title,
+				artist: song.artist,
+				url: null,
+				video_id: banned ? null : `mock-song-${i}`,
+				duration: song.seconds,
+				thumbnail: null
+			});
+			at += song.seconds * 1000;
+		}
+	}
+	return plays.reverse();
 }
 
 let cache: { day: string; data: ReturnType<typeof build> } | null = null;
@@ -430,5 +507,8 @@ export const mockSource: DataSource = {
 	},
 	async getClips(guildId) {
 		return guildId === MOCK_GUILD_ID ? data().clips : [];
+	},
+	async getSongPlays(guildId) {
+		return guildId === MOCK_GUILD_ID ? data().songPlays : [];
 	}
 };

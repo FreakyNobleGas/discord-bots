@@ -13,7 +13,8 @@ export const copy = {
 		games: 'Leaderboard',
 		patchNotes: 'Patch Notes',
 		suggestions: "Grok's Picks",
-		clips: 'Clips'
+		clips: 'Clips',
+		billboard: 'Billboard'
 	},
 	range: {
 		label: 'Time range',
@@ -87,6 +88,40 @@ export const copy = {
 		watch: 'Watch on YouTube',
 		shared: 'Shared',
 		uploaded: 'Uploaded'
+	},
+	billboard: {
+		title: 'Billboard',
+		intro: 'What the crew makes everyone else listen to.',
+		empty: 'No songs yet. Hop in a voice channel and /play something.',
+		noMatch: "Nobody's played anything in this range. It's too quiet down here.",
+		plays: 'Songs requested',
+		songs: 'Different songs',
+		hours: 'Hours of music',
+		hoursNote: 'Radio included',
+		rejected: 'Requests denied',
+		top: 'Top 10',
+		topNote: "Songs the radio picks don't count. No cheating.",
+		djs: 'Biggest DJs',
+		djsNote: 'Who requests the most, and the song they will not let go.',
+		favorite: 'Favorite',
+		mix: 'Who ran the speakers',
+		mixNote: 'Songs requested per month, by person',
+		shame: 'Wall of shame',
+		shameNote: 'Banned songs people tried to play anyway.',
+		shameEmpty: 'No crimes in this range. Suspicious.',
+		recent: 'Just played',
+		recentNote: 'The latest 30, radio included.',
+		radio: 'Radio',
+		unknown: 'Somebody',
+		outcome: {
+			queued: 'In the queue',
+			played: 'Played',
+			skipped: 'Skipped',
+			stopped: 'Stopped',
+			banned: 'Denied',
+			failed: 'Broke',
+			interrupted: 'Cut off'
+		}
 	},
 	admin: {
 		title: 'Admin',

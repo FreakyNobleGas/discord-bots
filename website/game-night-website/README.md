@@ -35,15 +35,16 @@ Requires Node 22+. SvelteKit 3, Svelte 5, Tailwind v4.
 
 ## Pages
 
-| Route          | What's on it                                                                                              |
-| -------------- | --------------------------------------------------------------------------------------------------------- |
-| `/`            | KPIs, genre mix, most played, "Forgotten in the basement", latest patch notes                             |
-| `/genres`      | Share of sessions by genre (click a genre for its games), genre mix over time (count / 100%), tag reach   |
-| `/games`       | Sortable leaderboard with monthly sparklines and "new patch" badges, plus the dust pile                   |
-| `/patch-notes` | Grok's patch notes, filterable by game                                                                    |
-| `/suggestions` | Grok's game picks, with a genre-fit score against the crew's last 12 months                               |
-| `/clips`       | YouTube clips saved from Discord, filterable by game and uploader. Public, but hidden from search engines |
-| `/admin`       | Password-protected CRUD for games, sessions, patch notes, suggestions and clips                           |
+| Route          | What's on it                                                                                                                 |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `/`            | KPIs, genre mix, most played, "Forgotten in the basement", latest patch notes                                                |
+| `/genres`      | Share of sessions by genre (click a genre for its games), genre mix over time (count / 100%), tag reach                      |
+| `/games`       | Sortable leaderboard with monthly sparklines and "new patch" badges, plus the dust pile                                      |
+| `/patch-notes` | Grok's patch notes, filterable by game                                                                                       |
+| `/suggestions` | Grok's game picks, with a genre-fit score against the crew's last 12 months                                                  |
+| `/clips`       | YouTube clips saved from Discord, filterable by game and uploader. Public, but hidden from search engines                    |
+| `/billboard`   | Top songs, biggest DJs, banned requests and recent plays from the RVS Echo music bot. Public, but hidden from search engines |
+| `/admin`       | Password-protected CRUD for games, sessions, patch notes, suggestions and clips                                              |
 
 The analytics pages take `?range=all|12m|90d`.
 
@@ -120,6 +121,14 @@ curl -X POST localhost:5173/api/v1/suggestions \
 
 Everything Grok sends is rendered as plain text, never as HTML.
 
+## API for RVS Echo
+
+RVS Echo is the group's music bot. It lives in its own repo and sends song history to `POST /api/v1/music/plays`, which fills `/billboard`.
+
+- It sends `Authorization: Bearer $MUSIC_API_TOKEN`. This is separate from Grok's token, so either can be replaced alone.
+- The body is `{ "plays": [...] }` with up to 100 songs. Sending a song again updates it.
+- The answer is `{ "saved": 2, "rejected": [] }`. Songs for any server other than `DISCORD_GUILD_ID` get a `403`.
+
 ## Admin
 
 `/admin` has a single shared password, `ADMIN_PASSWORD`.
@@ -143,6 +152,7 @@ src/env.ts                       env vars (DATABASE_URL, API_TOKEN, ADMIN_*, GAM
 src/lib/types.ts                 row types mirroring bot/game-night-bot/schema.sql
 src/lib/genres.ts                port of the bot's embeds.py: emojis, generic tags, main genre
 src/lib/analytics.ts             analyze(): every stat the pages and API show
+src/lib/music.ts                 analyzeMusic(): every stat on /billboard
 src/lib/copy.ts                  all themed UI strings (the site's locale.json)
 src/lib/server/db/pool.ts        pg Pool for Fluid compute
 src/lib/server/data/             DataSource: postgres.ts (real) or mock.ts (no DATABASE_URL)
@@ -167,6 +177,7 @@ One-time setup:
    - Point Preview and Development at a Neon `dev` branch so previews never touch real data.
 3. Set the environment variables:
    - `API_TOKEN`: give the same value to Grok
+   - `MUSIC_API_TOKEN`: give the same value to RVS Echo
    - `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET`: mark both sensitive; generate each with `openssl rand -base64 32`
    - `DISCORD_GUILD_ID`
    - `GAME_NIGHT_TZ`

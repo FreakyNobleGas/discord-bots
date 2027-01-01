@@ -1,4 +1,4 @@
-import type { Clip, Game, Session } from '#lib/types.ts';
+import type { Clip, Game, Session, SongPlay } from '#lib/types.ts';
 
 /**
  * The seam between the site and the bot's data: `postgres.ts` reads the Postgres database
@@ -9,4 +9,6 @@ export interface DataSource {
 	getSessions(guildId: string): Promise<Session[]>;
 	/** Newest first */
 	getClips(guildId: string): Promise<Clip[]>;
+	/** Newest first */
+	getSongPlays(guildId: string): Promise<SongPlay[]>;
 }

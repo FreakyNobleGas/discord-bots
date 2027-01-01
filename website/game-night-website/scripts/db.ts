@@ -6,6 +6,7 @@
 import { readFileSync } from 'node:fs';
 import pg from 'pg';
 import { MOCK_GUILD_ID, mockSource } from '../src/lib/server/data/mock.ts';
+import { UPSERT_SONG_PLAYS } from '../src/lib/server/music/sql.ts';
 import { seedFeed } from '../src/lib/server/feed/seed.ts';
 import { parseSqlTimestamp } from '../src/lib/dates.ts';
 
@@ -41,6 +42,7 @@ async function seed() {
 	const games = await mockSource.getGames(MOCK_GUILD_ID);
 	const sessions = await mockSource.getSessions(MOCK_GUILD_ID);
 	const clips = await mockSource.getClips(MOCK_GUILD_ID);
+	const songPlays = await mockSource.getSongPlays(MOCK_GUILD_ID);
 	const feed = (await seedFeed()).guilds[MOCK_GUILD_ID];
 
 	await client.query('BEGIN');
@@ -128,6 +130,16 @@ async function seed() {
 			]
 		);
 	}
+	await client.query(UPSERT_SONG_PLAYS, [
+		JSON.stringify(
+			songPlays.map((p) => ({
+				...p,
+				guild_id: guild,
+				requested_at: parseSqlTimestamp(p.requested_at),
+				played_at: p.played_at && parseSqlTimestamp(p.played_at)
+			}))
+		)
+	]);
 	// Explicit ids were inserted, so move the identity sequences past them.
 	for (const table of ['games', 'sessions', 'clips']) {
 		await client.query(
@@ -137,7 +149,7 @@ async function seed() {
 	await client.query('COMMIT');
 	console.log(
 		`Seeded guild ${guild}: ${games.length} games, ${sessions.length} sessions, ${clips.length} clips, ` +
-			`${feed.patch_notes.length} patch notes, ${feed.suggestions.length} suggestions.`
+			`${feed.patch_notes.length} patch notes, ${feed.suggestions.length} suggestions, ${songPlays.length} song plays.`
 	);
 }
 

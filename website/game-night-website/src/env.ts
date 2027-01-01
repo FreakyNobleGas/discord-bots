@@ -19,6 +19,11 @@ export const variables = defineEnvVars({
 			'Bearer token Grok Bot sends to /api/v1. Required for POSTs; when set, also required for GETs.',
 		schema: z.string().optional()
 	},
+	MUSIC_API_TOKEN: {
+		description:
+			'Bearer token the RVS Echo music bot sends to /api/v1/music/plays. That endpoint is off while unset.',
+		schema: z.string().optional()
+	},
 	ADMIN_PASSWORD: {
 		description: 'Password for /admin. Admin is disabled while unset.',
 		schema: z.string().optional()

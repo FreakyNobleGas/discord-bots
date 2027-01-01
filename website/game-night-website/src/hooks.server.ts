@@ -3,15 +3,19 @@ import type { Handle } from '@sveltejs/kit/hooks';
 import { ADMIN_COOKIE, verifySessionToken } from '#lib/server/admin/auth.ts';
 
 const isAdminPath = (path: string) => path === '/admin' || path.startsWith('/admin/');
-/** Clips are unlisted videos: anyone with the link can watch, but keep them out of search. */
-const isClipsPath = (path: string) => path === '/clips' || path.startsWith('/clips/');
+/**
+ * Unlisted videos, and who listens to what. Anyone with the link can look, but keep them
+ * out of search.
+ */
+const UNLISTED = ['/clips', '/billboard'];
+const isUnlisted = (path: string) => UNLISTED.some((p) => path === p || path.startsWith(`${p}/`));
 
 export const handle: Handle = async ({ event, resolve }) => {
 	const path = event.url.pathname;
 	if (!isAdminPath(path)) {
 		event.locals.admin = false;
 		const response = await resolve(event);
-		if (isClipsPath(path)) response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+		if (isUnlisted(path)) response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 		return response;
 	}
 

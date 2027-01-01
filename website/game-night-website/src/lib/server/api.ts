@@ -30,15 +30,21 @@ function tokenMatches(header: string | null, token: string) {
 	return a.length === b.length && timingSafeEqual(a, b);
 }
 
-/** Writes always need the token; reads only once API_TOKEN is configured. */
-export function authorize(request: Request, mode: 'read' | 'write') {
-	if (!API_TOKEN) {
+interface Token {
+	name: string;
+	value: string | undefined;
+}
+const grokToken: Token = { name: 'API_TOKEN', value: API_TOKEN };
+
+/** Writes always need the token; reads only once it's configured. */
+export function authorize(request: Request, mode: 'read' | 'write', token = grokToken) {
+	if (!token.value) {
 		if (mode === 'write') {
-			throw new ApiError(503, 'writes_disabled', 'Set API_TOKEN to enable POST endpoints.');
+			throw new ApiError(503, 'writes_disabled', `Set ${token.name} to enable this endpoint.`);
 		}
 		return;
 	}
-	if (!tokenMatches(request.headers.get('authorization'), API_TOKEN)) {
+	if (!tokenMatches(request.headers.get('authorization'), token.value)) {
 		throw new ApiError(401, 'unauthorized', copy.api.unauthorized);
 	}
 }
@@ -55,14 +61,15 @@ export function apiParams(url: URL) {
 	};
 }
 
-/** Wrap a handler with auth + JSON error handling. */
+/** Wrap a handler with auth + JSON error handling. Uses Grok's token unless given another. */
 export function handler(
 	mode: 'read' | 'write',
-	fn: (event: RequestEvent) => Promise<Response>
+	fn: (event: RequestEvent) => Promise<Response>,
+	token = grokToken
 ): (event: RequestEvent) => Promise<Response> {
 	return async (event) => {
 		try {
-			authorize(event.request, mode);
+			authorize(event.request, mode, token);
 			return await fn(event);
 		} catch (err) {
 			if (err instanceof ApiError) return errorResponse(err);

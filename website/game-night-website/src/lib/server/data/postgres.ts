@@ -1,5 +1,5 @@
 import { toSqlTimestamp } from '#lib/dates.ts';
-import type { Clip, Game, Session } from '#lib/types.ts';
+import type { Clip, Game, Session, SongPlay } from '#lib/types.ts';
 import { db } from '../db/pool';
 import type { DataSource } from './source';
 
@@ -11,6 +11,11 @@ type SessionRow = Omit<Session, 'played_on'> & { played_on: Date };
 type ClipRow = Omit<Clip, 'shared_at' | 'uploaded_at'> & {
 	shared_at: Date;
 	uploaded_at: Date | null;
+};
+
+type SongPlayRow = Omit<SongPlay, 'requested_at' | 'played_at'> & {
+	requested_at: Date;
+	played_at: Date | null;
 };
 
 export const postgresSource: DataSource = {
@@ -43,6 +48,21 @@ export const postgresSource: DataSource = {
 			...r,
 			shared_at: toSqlTimestamp(r.shared_at),
 			uploaded_at: r.uploaded_at && toSqlTimestamp(r.uploaded_at)
+		}));
+	},
+	// Written by the RVS Echo music bot through POST /api/v1/music/plays, not by the game night bot.
+	async getSongPlays(guildId) {
+		const { rows } = await db().query<SongPlayRow>(
+			`SELECT id, guild_id::text, requested_at, requester_id::text, requester, query, source,
+			        outcome, played_at, seconds_played, listeners, title, artist, url, video_id,
+			        duration, thumbnail
+			 FROM song_plays WHERE guild_id = $1 ORDER BY requested_at DESC, id`,
+			[guildId]
+		);
+		return rows.map((r) => ({
+			...r,
+			requested_at: toSqlTimestamp(r.requested_at),
+			played_at: r.played_at && toSqlTimestamp(r.played_at)
 		}));
 	}
 };
